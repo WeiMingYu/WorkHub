@@ -7,16 +7,20 @@ import config
 import sqlite3, sys
 from streamlit.testing.v1 import AppTest
 from database.db_schema import reset_db
+from modules.timeutil import now_local
 reset_db()
 db = sqlite3.connect(config.DB_PATH)
 q = lambda sql, p=(): db.execute(sql, p).fetchall()
+# ⚠️ 收信時間用「今天」往回推的相對日期：趨勢圖預設只看最近 7 天，
+# 寫死日期會隨時間過期（2026-11-23 的信到 12 月就超出 7 天，趨勢圖不畫、測試失敗）
+D = now_local().date()
 def mail(g, sender, email, subj, ts, labels="INBOX", cat=None, imp=None, src=None, summ=None):
     db.execute("insert into 信件摘要 (gmail_message_id,寄件者,寄件者email,主旨,片段,gmail標籤,收信時間,AI分類,重要性,分類來源,AI摘要) values (?,?,?,?,?,?,?,?,?,?,?)",
                (g, sender, email, subj, "片段", labels, ts, cat, imp, src, summ))
-mail("li1", "SocialNet", "invitations@mail.social.example.com", "某人在您的人脈網中很受歡迎", "2026-11-23 12:34:00", cat="需回覆", imp="中", src="AI", summ="SocialNet 通知")
-mail("li2", "SocialNet", "jobs@social.example.com", "Google 正在招聘", "2026-11-23 13:46:00", cat="通知", imp="低", src="AI", summ="職缺")
-mail("ad", "ShopCo", "info@shop.example.com", "本週新品", "2026-11-23 12:18:00", labels="INBOX,CATEGORY_PROMOTIONS")
-mail("real", "王經理", "wang@client.example.com", "請問可以面試嗎", "2026-11-23 09:00:00", cat="需回覆", imp="高", src="AI", summ="詢問面試")
+mail("li1", "SocialNet", "invitations@mail.social.example.com", "某人在您的人脈網中很受歡迎", f"{D} 12:34:00", cat="需回覆", imp="中", src="AI", summ="SocialNet 通知")
+mail("li2", "SocialNet", "jobs@social.example.com", "Google 正在招聘", f"{D} 13:46:00", cat="通知", imp="低", src="AI", summ="職缺")
+mail("ad", "ShopCo", "info@shop.example.com", "本週新品", f"{D} 12:18:00", labels="INBOX,CATEGORY_PROMOTIONS")
+mail("real", "王經理", "wang@client.example.com", "請問可以面試嗎", f"{D} 09:00:00", cat="需回覆", imp="高", src="AI", summ="詢問面試")
 db.commit()
 
 fails = []
