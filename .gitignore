@@ -1,0 +1,39 @@
+# ===== 資料庫（不上版控）=====
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# ===== 機密設定（Google 憑證與 token 絕對不上版控）=====
+.env
+config_local.py
+SESSION.md
+tools/export_replacements.txt
+tools/personal_terms.txt
+secrets/*
+!secrets/README.txt
+secrets.toml
+.streamlit/secrets.toml
+
+# ===== Python 暫存 =====
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# ===== 虛擬環境 =====
+venv/
+env/
+.venv/
+
+# ===== 系統檔案 =====
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ===== 輸出檔案 =====
+*.log
+output/
+exports/

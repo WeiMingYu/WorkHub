@@ -1,0 +1,22 @@
+# Web 框架
+streamlit>=1.35.0
+
+# 資料處理
+pandas>=2.0.0
+
+# HTTP 請求（AI 引擎用）
+requests>=2.31.0
+
+# Claude API（fallback 用）
+anthropic>=0.20.0
+
+# 環境變數
+python-dotenv>=1.0.0
+
+# Google API（Gmail / Calendar 只讀）
+google-api-python-client>=2.100.0
+google-auth-oauthlib>=1.1.0
+google-auth-httplib2>=0.2.0
+
+# 時區（Windows 沒內建 IANA 時區資料，Asia/Taipei 需要）
+tzdata>=2024.1

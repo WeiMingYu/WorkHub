@@ -1,0 +1,23 @@
+# config_local.py.example - 複製成 config_local.py 後填入真實值（config_local.py 已被 .gitignore 排除，不會上傳）
+# config.py 最後會自動讀取 config_local.py，這裡寫的值會蓋過 config.py 的預設。
+
+# ===== LINE 推播（個人專用 Bot）=====
+LINE_CHANNEL_TOKEN = ""            # LINE Developers → Messaging API → Channel access token (long-lived)
+LINE_USER_ID       = ""            # 你自己的 userId（U 開頭 33 碼）
+LINE_ENABLED       = True          # 設 True 才會真的發送
+LINE_DRY_RUN       = False         # 先用 True 預覽內容，確認沒問題再改 False
+
+# ===== 個人化 =====
+OWNER_NAME = "你的稱呼"
+# SCAN_ROOT = r"C:\projects"      # 掃描專案的根目錄
+# PROJECT_PORT = 8510
+
+# ===== 本地模型（多引擎，v0.7.2）=====
+# config.py 的 AI_PROVIDERS 已列好 LM Studio／Ollama／llama.cpp／vLLM／Jan／KoboldCpp／text-generation-webui／GPT4All。
+# 預設只開 LM Studio。要用別的，只寫你要改的欄位（名字要跟 config.py 的 name 一樣）：
+# AI_PROVIDER_OVERRIDES = {
+#     "Ollama":    {"enabled": True, "model": "qwen2.5:7b"},            # 開 Ollama，模型用 ollama list 看到的名字
+#     "LM Studio": {"enabled": False},                                  # 不用 LM Studio 就關掉
+#     "公司那台 GPU": {"type": "ollama", "base_url": "http://192.168.1.20:11434", "model": "qwen2.5:14b"},   # 新名字＝新增引擎
+# }
+# AI_PROVIDER_ORDER = ["Ollama", "LM Studio"]    # 優先順序；前一個連不上／回空字串就換下一個，全部不行才用 Claude API
