@@ -1,6 +1,6 @@
 # CLAUDE.md — workhub 個人工作管理台
 
-> 新視窗開啟時給 Claude 看的完整技術說明。最後更新：2026-11-26 v0.9.2
+> 新視窗開啟時給 Claude 看的完整技術說明。最後更新：2026-11-26 v0.9.2（文件於 2026-12-11 更新實測狀態：真實 Gmail／日曆／LM Studio 已實測、已 push GitHub 且 CI 通過）
 
 ## 一、專案基本資訊
 
@@ -24,25 +24,25 @@
 | 🧑 秘書認識你（v0.9） | ✅ | `services/identity.py`：①我的信箱＋信件 To／Cc → 判斷「直接寄給我」或「只是副本」（副本的『高』降成『中』，不是 VIP 才降）②重要的人（完整信箱／@網域／名稱片段）→ 重要性至少『高』，理由標 🌟 ③作息（工作日＋上下班）→ 非工作日不推晨間簡報與緊急事項、下班後不推緊急事項（行程／記事提醒不受影響）④工作習慣與判斷原則 → 給本地模型當背景 ⑤資料空白時今天頁顯示第一次使用引導。**手動分類與規則命中的信一律不動**；儲存個人資料會立刻套用到未處理的信；Gmail 同步新增 To／Cc（舊信沒有，角色視為未知）；**尚未接真 Gmail 驗證 To／Cc** |
 | 👤 個人資料設定 | ✅ | v0.8.2：設定頁新增稱呼／職稱／工作背景／寫信語氣／信件簽名檔，存資料表「設定」鍵 `profile`；問候語用設定頁稱呼（退回 config `OWNER_NAME`）；稱呼／職稱／背景／語氣只在「AI 總結只用本地模型」時給本地模型；簽名檔不給 AI（留給之後的信件回覆草稿）；還原預設不清個人資料 |
 | ⚙️ 設定頁 | ✅ | v0.8.0：側邊欄「⚙️ 設定」；畫面上改本地模型引擎（啟用／順序／類型／網址／模型／新增／移除）、測試連線（用未儲存的值）、AI 總結只用本地的開關、還原預設；存 SQLite「設定」表，優先於 config_local 與 config；機密（LINE token、API key）只顯示已設定／未設定，不在畫面存 |
-| AI 秘書一句話總結 | ✅ | v0.7.3：今天頁「🤖 AI 總結」按鈕，`services/ai_secretary.py` 整理待辦／專案／行程／記事（含記事內容，每則截 200 字）給本地模型，回 ≤3 句今天先做什麼；預設只用本地模型（`AI_SUMMARY_LOCAL_ONLY`，`call_ai(allow_cloud=False)`）；結果存 `today_ai_summary`，資料變動會提示重新產生；模型不開頁面照常；**尚未接真模型看品質** |
-| 本地模型連線狀態＋多引擎 | ✅ | v0.7.2：`AI_PROVIDERS` 可同時設定 LM Studio／Ollama／llama.cpp／vLLM／Jan 等，使用者只改 config（`AI_PROVIDER_OVERRIDES`／`AI_PROVIDER_ORDER`）；側邊欄整體燈號＋展開各引擎狀態；v0.7.1：側邊欄燈號（🟢已連線／🟡模型不對／🔴未連線）＋「重新偵測」鈕；今天頁與信件頁 AI 按鈕旁一行說明；連不上時說明實際會改用 Claude API 或只靠規則；**尚未接真 LM Studio 實測** |
+| AI 秘書一句話總結 | ✅ | v0.7.3：今天頁「🤖 AI 總結」按鈕，`services/ai_secretary.py` 整理待辦／專案／行程／記事（含記事內容，每則截 200 字）給本地模型，回 ≤3 句今天先做什麼；預設只用本地模型（`AI_SUMMARY_LOCAL_ONLY`，`call_ai(allow_cloud=False)`）；結果存 `today_ai_summary`，資料變動會提示重新產生；模型不開頁面照常；2026-12-10 已接真 LM Studio（qwen2.5-7b-instruct），今天頁 AI 總結可正常產生 |
+| 本地模型連線狀態＋多引擎 | ✅ | v0.7.2：`AI_PROVIDERS` 可同時設定 LM Studio／Ollama／llama.cpp／vLLM／Jan 等，使用者只改 config（`AI_PROVIDER_OVERRIDES`／`AI_PROVIDER_ORDER`）；側邊欄整體燈號＋展開各引擎狀態；v0.7.1：側邊欄燈號（🟢已連線／🟡模型不對／🔴未連線）＋「重新偵測」鈕；今天頁與信件頁 AI 按鈕旁一行說明；連不上時說明實際會改用 Claude API 或只靠規則；2026-12-10 已接真 LM Studio 實測：已連線 qwen2.5-7b-instruct（公開版使用者需在 config_local.py 填自己的引擎網址與模型名稱，見 config_local.py.example） |
 | 記事＋提醒（小鬧鐘） | ✅ | v0.7：記事頁（快速記一句話自動解析時間、釘選、標籤、搜尋、貪睡、完成、轉待辦）；提醒＝記事的提醒時間欄位，支援每天／平日／每週／每月；時間到推 LINE；行程頁與今天頁顯示；**真實 LINE 推播未測** |
-| 專案掃描 | ✅ | 已用假目錄樹測試；尚未在真實 <SCAN_ROOT> 跑 |
+| 專案掃描 | ✅ | 已用假目錄樹測試；2026-12-10 已在真實環境同步專案（今天頁顯示真實專案與最後異動時間） |
 | 待辦 CRUD | ✅ | 標準 10 步驟範本 |
 | 專案頁 | ✅ | 掃描＋手動維護 |
 | 行程頁 | ✅ | Google 行程只讀，手動行程可編輯 |
 | 信件頁 | ✅ | 轉待辦／封存／略過／編輯／重分析／➕規則；v0.3 加 KPI 計量卡＋三張圖 |
-| 可公開上傳 GitHub | ✅ | v0.6：config 去個人化（個人值放 config_local.py）、README 雙語、MIT、CONTRIBUTING、CI、tests/、`tools/export_public.py` 匯出＋洩漏掃描；**尚未真的 push，CI 工作流程未在 GitHub 上跑過** |
+| 可公開上傳 GitHub | ✅ | v0.6：config 去個人化（個人值放 config_local.py）、README 雙語、MIT、CONTRIBUTING、CI、tests/、`tools/export_public.py` 匯出＋洩漏掃描；2026-12-11 已 push 至 GitHub（WeiMingYu/WorkHub），CI 工作流程在 GitHub 上跑過且通過（tests，Python 3.11／3.12） |
 | 自動化測試 | ✅ | `tests/` 15 個檢查腳本、480 項檢查（v0.7 新增 130 項：記事服務／推播整合／記事頁；v0.7.1 新增 18 項：LM Studio 狀態；v0.7.2 多引擎再加 20 項；v0.7.3 AI 總結 21 項；v0.8.0 設定頁 32 項；v0.8.2 個人資料 15 項；v0.9 秘書認識你 57 項；v0.9.1 內建規則 38 項，含 v0.9.2 面試／帳單／付款結果），暫存資料庫＋假服務，不碰真實資料與網路 |
 | LINE 推播（晨間簡報／行程提醒／緊急事項） | ✅ | v0.5：假 HTTP 測試通過（去重、安靜時段、隱私、失敗重試上限）；**真實 LINE 未測**，預設為模擬模式 |
 | 通知頁 | ✅ | v0.5：狀態、預覽、測試、立即發送、紀錄 |
 | 信件規則頁 | ✅ | v0.3 新增：網域／寄件者／主旨關鍵字 → 分類＋重要性＋自動處理 |
-| 信件分析品質 | ✅ | v0.3：規則 > Gmail 標籤 > AI；Prompt 加定義與範例；顯示判斷依據；**尚未接真 LM Studio 驗證實際品質** |
+| 信件分析品質 | ✅ | v0.3：規則 > Gmail 標籤 > AI；Prompt 加定義與範例；顯示判斷依據；2026-12-10 已接真 LM Studio（qwen2.5-7b-instruct），信件 AI 摘要可正常產生 |
 | 首頁「今天」＝私人秘書 | ✅ | v0.4：問候＋一句話總結＋「建議先處理」（依緊急度排序、可一鍵前往並帶篩選）＋狀態卡＋四個詳細區塊＋全部更新 |
-| AI 摘要（LM Studio） | ✅ | 已用假 AI 測試解析；尚未接真的 LM Studio |
-| Gmail 同步 | ✅ | 已用假 service 測試；**尚未用真實 Google 帳號測試** |
-| 日曆同步 | ✅ | 同上 |
-| Google OAuth 授權流程 | ❌ | 程式已寫，需要你放 credentials.json 後第一次實測 |
+| AI 摘要（LM Studio） | ✅ | 已用假 AI 測試解析；2026-12-10 已接真 LM Studio（qwen2.5-7b-instruct）實測 |
+| Gmail 同步 | ✅ | 已用假 service 測試；2026-12-10 已用真實 Google 帳號測試，同步成功 |
+| 日曆同步 | ✅ | 同上，2026-12-10 已用真實 Google 帳號測試，同步成功 |
+| Google OAuth 授權流程 | ✅ | 2026-12-10 已用真實 Google 帳號完成授權並同步成功；公開版使用者需自行放自己的 credentials.json 到 secrets/（見 secrets/README.txt）才能授權連線，憑證不上版控 |
 | 寄信／改行程（寫入權限） | ❌ | 刻意不做，第一版只讀 |
 | 待辦 ↔ 專案多對多 | ❌ | 刻意不做（需求蔓延控制） |
 
@@ -56,7 +56,7 @@ workhub/
 ├── config_local.py          （你自己的個人值：稱呼、掃描路徑、LINE token；不上版控）
 ├── README.md / LICENSE / CONTRIBUTING.md   ✅ v0.6 雙語 README、MIT、擴充指南
 ├── requirements-dev.txt     ✅ pytest
-├── .github/workflows/ci.yml ✅ v0.6 GitHub Actions（pytest；尚未在 GitHub 上實跑）
+├── .github/workflows/ci.yml ✅ v0.6 GitHub Actions（pytest；2026-12-11 已在 GitHub 上跑過且通過）
 ├── tests/                   ✅ check_*.py（15 個，v0.7 新增 notes／notes_notify／notes_page，v0.7.1 新增 ai_status）、helpers.py、run_all.py、test_suite.py（pytest 入口）
 ├── tools/export_public.py   ✅ v0.6 匯出乾淨副本＋洩漏掃描
 ├── tools/export_replacements.txt／personal_terms.txt  （你自己的清理規則與個人字串；不上版控、不匯出）
@@ -319,12 +319,12 @@ config.py / VARIABLES.md / CLAUDE.md / SESSION.md
 定位：個人秘書（單人、資料只屬於自己）。多人／AD／加密已討論後決定不做；work_tracker 是主管端監看工具，兩套分開
 
 【待辦】
-用真實 Google 帳號測試 OAuth、Gmail、日曆同步
-在真實 <SCAN_ROOT> 跑一次專案掃描並整理分類／狀態
-接真的 LM Studio／Ollama 看摘要品質
+✅ 用真實 Google 帳號測試 OAuth、Gmail、日曆同步（2026-12-10 已完成，同步成功）
+✅ 在真實 <SCAN_ROOT> 跑一次專案掃描（2026-12-10 已完成，專案同步成功；分類／狀態整理視需要再做）
+✅ 接真的 LM Studio 看摘要品質（2026-12-10 已完成，LM Studio qwen2.5-7b-instruct）
 填 config_local.py 的 LINE token／userId、先 --dry-run 再 --test 實測真實推播（含記事提醒要 notify_run.py --loop 開著），設定工作排程器
 v0.8 候選：⚙️ 設定頁（設定存資料庫，不用改 config.py；機密仍放 config_local／環境變數）、📂 工作檔案（指定資料夾掃 Word／Excel／PPT）
-執行 python tools/export_public.py → 檢查輸出 → 在副本 git init／push；到 GitHub 看 Actions 是否通過
+✅ 執行 python tools/export_public.py → 檢查輸出 → 在副本 git init／push；到 GitHub 看 Actions 是否通過（2026-12-11 已完成，已 push 至 WeiMingYu/WorkHub，CI 通過）
 把設計文件 v0.1 更新成 v0.3（加「信件規則」表與 3 個新欄位，以及 v0.7「記事」表）
 （選配）寄件者排行／批次處理、Gmail 全文分析
 ```
