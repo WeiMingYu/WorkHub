@@ -97,10 +97,10 @@ def _render_dashboard():
         days = st.radio("趨勢天數", [7, 30], horizontal=True, key="mail_dash_days", format_func=lambda d: f"最近 {d} 天")
         trend = daily_trend(days)
         st.markdown(f"**每日收信（依分類堆疊）**　共 {int(trend.values.sum())} 封")
+        # 沒資料也畫一張空圖（全 0），不然圖表時有時無、測試會隨時間失效
+        bar_chart(trend, color=[colors[c] for c in trend.columns], height=260)
         if trend.values.sum() == 0:
             st.caption("這段期間沒有收到信")
-        else:
-            bar_chart(trend, color=[colors[c] for c in trend.columns], height=260)
 
         with st.expander("資料表檢視（數字版）", expanded=False):
             st.write(f"分類／重要性分佈（{scope}）")
