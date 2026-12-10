@@ -46,6 +46,13 @@ ok("公司GPU" not in [p["name"] for p in A.get_providers(use_db=False)], "use_d
 S.reset_all(); config.AI_PROVIDER_OVERRIDES = {}
 ok([p["name"] for p in A.get_providers()] == ["LM Studio"], "還原後回到 config 預設")
 
+# ===== 2b. 掃描路徑設定 =====
+ok(S.get_scan_root() == config.SCAN_ROOT, "沒設定掃描路徑 → 用 config 的 SCAN_ROOT")
+S.set_setting(S.KEY_SCAN_ROOT, "/tmp/fake_root")
+ok(S.get_scan_root() == "/tmp/fake_root", "畫面設定的掃描路徑優先於 config")
+S.delete_setting(S.KEY_SCAN_ROOT)
+ok(S.get_scan_root() == config.SCAN_ROOT, "刪掉 → 回到 config 的 SCAN_ROOT")
+
 # ===== 3. 畫面 =====
 real_get = requests.get
 try:
@@ -114,6 +121,26 @@ try:
     ok(S.get_setting(S.KEY_AI_OVERRIDES) is None and S.get_setting(S.KEY_AI_LOCAL) is None, "還原預設清掉所有畫面設定")
     ok(at.checkbox(key="set_en_LM Studio").value is True and at.checkbox(key="set_en_Ollama").value is False
        and at.checkbox(key="set_local_only").value is True, "還原後表單回到預設")
+
+    # 掃描路徑（用 helpers 的假專案目錄樹）
+    from tests.helpers import _TMP as _T
+    fakework = str(_T / "fakework")
+    ok(S.get_scan_root() == config.SCAN_ROOT, "還原後掃描路徑回到 config 預設")
+    at.text_input(key="set_scan_root").set_value("/tmp/不存在的資料夾").run()
+    at.button(key="set_btn_save").click().run()
+    ok(any("不存在" in str(e.value) for e in at.error), "掃描路徑不存在 → 擋下並說明")
+    ok(S.get_setting(S.KEY_SCAN_ROOT) is None, "擋下時不寫入")
+    at.text_input(key="set_scan_root").set_value(fakework).run()
+    at.button(key="set_btn_save").click().run()
+    ok(S.get_scan_root() == fakework, "儲存後掃描路徑生效")
+    from services import scanner as _sc
+    r = _sc.scan_projects()
+    ok(r["error"] == "" and r["processed"] >= 2, "不帶參數掃描 → 用設定頁的路徑")
+    at.text_input(key="set_scan_root").set_value("").run()
+    at.button(key="set_btn_save").click().run()
+    ok(S.get_setting(S.KEY_SCAN_ROOT) is None and S.get_scan_root() == config.SCAN_ROOT, "清空 → 回到 config 預設")
+    at.button(key="set_btn_reset").click().run()
+    ok(S.get_setting(S.KEY_SCAN_ROOT) is None, "還原預設清掉掃描路徑")
 
     # 機密唯讀
     page = " ".join(str(m.value) for m in at.markdown) + " ".join(str(c.value) for c in at.caption)

@@ -10,8 +10,16 @@ from database.db import query_one, execute
 KEY_AI_OVERRIDES = "ai_provider_overrides"      # {引擎名稱: {欄位: 值}}
 KEY_AI_ORDER     = "ai_provider_order"          # [引擎名稱, ...]
 KEY_AI_LOCAL     = "ai_summary_local_only"      # bool
+KEY_SCAN_ROOT    = "scan_root"                  # 專案掃描根目錄（字串；沒設＝用 config 的 SCAN_ROOT）
 KEY_PROFILE      = "profile"                    # {name, title, signature, tone, background}
-ALL_KEYS = (KEY_AI_OVERRIDES, KEY_AI_ORDER, KEY_AI_LOCAL)   # 還原預設只清「系統設定」，不動個人資料
+ALL_KEYS = (KEY_AI_OVERRIDES, KEY_AI_ORDER, KEY_AI_LOCAL, KEY_SCAN_ROOT)   # 還原預設只清「系統設定」，不動個人資料
+
+
+def get_scan_root() -> str:
+    """目前生效的掃描根目錄：畫面設定（本表）＞ config_local.py ＞ config.py"""
+    import config
+    stored = get_setting(KEY_SCAN_ROOT, "")
+    return str(stored).strip() or str(getattr(config, "SCAN_ROOT", "") or "")
 
 
 def get_setting(key: str, default=None):

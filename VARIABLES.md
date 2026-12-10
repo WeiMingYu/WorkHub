@@ -252,7 +252,7 @@ workhub/
 | `DB_PATH` | `database/workhub.db` | 環境變數 `WORKHUB_DB_PATH` 可改路徑（測試用暫存資料庫） |
 | `DB_TIMEOUT` | 30 | 資料庫被鎖住時最多等幾秒（同時設 `busy_timeout`） |
 | `TIMEZONE_NAME` | `Asia/Taipei` | |
-| `SCAN_ROOT` | `~/projects`（預設；個人值放 config_local.py） | 掃描根目錄 |
+| `SCAN_ROOT` | `~/projects`（預設；個人值放 config_local.py，或在設定頁「開發資料夾位置」填，設定頁優先） | 掃描根目錄 |
 | `SCAN_MAX_DEPTH` | 4 | 從根目錄往下幾層 |
 | `SCAN_PROJECT_MARKERS` | CLAUDE.md、.git、main.py、app.py、config.py | 任一存在即視為專案 |
 | `SCAN_EXCLUDE_DIRS` | venv、.venv、env、node_modules、.git、__pycache__、.idea、.vscode、site-packages、dist、build 等 | 整個略過 |
@@ -331,7 +331,8 @@ workhub/
 | `identity.adjust_mail(conn, id, profile)`／`apply_to_existing()` | VIP→重要性至少高；副本（非 VIP）高→中；理由附 🌟重要的人／📋只是副本（不重複加）；分類來源＝手動／規則不動 |
 | `identity.is_workday(now)`／`in_work_hours(now)` | 沒設定＝一律 True；上下班可跨午夜 |
 | `settings.get_profile()`／`save_profile(dict)`／`profile_for_ai()` | 個人資料 `{name, title, signature, tone, background, habits, work_start, work_end（字串）, emails, workdays（list）, vips（list of {match,note}）}`（鍵 `profile`）；`is_profile_set()`＝稱呼或信箱有填；稱呼空白退回 `OWNER_NAME`；`profile_for_ai` 不含簽名檔 |
-| `settings.get_setting(key, default)`／`set_setting`／`delete_setting`／`reset_all` | 讀寫「設定」表（JSON）；鍵：`ai_provider_overrides`、`ai_provider_order`、`ai_summary_local_only` |
+| `settings.get_setting(key, default)`／`set_setting`／`delete_setting`／`reset_all` | 讀寫「設定」表（JSON）；鍵：`ai_provider_overrides`、`ai_provider_order`、`ai_summary_local_only`、`scan_root`（掃描路徑；沒設＝用 config 的 `SCAN_ROOT`） |
+| `settings.get_scan_root()` | 目前生效的掃描根目錄：畫面設定＞config_local＞config |
 | `ai_engine.get_providers(include_disabled, use_db=True)` | use_db=False 只看 config（設定頁算「改了哪些」） |
 | `ai_secretary.generate_summary(now, ai_func)` | `{ok, text, engine, error, hash, time}`；`build_context()` 整理給模型的文字；`context_hash()` 判斷資料是否變動 |
 | `ai_engine.call_ai(..., allow_cloud=True)` | False＝只准本地引擎，不退 Claude API |
@@ -359,7 +360,7 @@ workhub/
 | `nav_page` | Sidebar Radio 目前頁面 | main.py |
 | `note_selected_id` / `note_form_mode`（add／edit／delete／pin／snooze／done／todo）/ `note_nav` / `note_msg` | 記事頁的選取、表單模式、上下筆、訊息（v0.7） | p8_notes |
 | `set_prof_{name,title,background,tone,signature}`（v0.8.2） | 個人資料表單值；儲存引擎設定／還原預設時不會被清掉 | p9_settings |
-| `set_*`（設定頁） | `set_en_/set_type_/set_url_/set_model_/set_order_/set_rm_{引擎名}`、`set_local_only`、`set_new_*`（表單值）、`set_msg`、`set_probe`（測試連線結果）；儲存／還原時清掉 `set_*` 重新載入 | p9_settings |
+| `set_*`（設定頁） | `set_en_/set_type_/set_url_/set_model_/set_order_/set_rm_{引擎名}`、`set_local_only`、`set_scan_root`（開發資料夾位置，留空＝用 config 預設）、`set_new_*`（表單值）、`set_msg`、`set_probe`（測試連線結果）；儲存／還原時清掉 `set_*` 重新載入 | p9_settings |
 | `today_ai_summary` | `generate_summary()` 的結果 dict（今天頁 AI 總結，v0.7.3） | p1_today |
 | `ai_status_cache` | `(時間戳, ai_status() 結果)`，`LM_STATUS_REFRESH_SEC` 秒內沿用（v0.7.1） | ui_helpers |
 | `ai_status_refresh` | 側邊欄「🔄 重新偵測」按鈕（on_click 強制重新偵測） | ui_helpers |
@@ -420,7 +421,7 @@ workhub/
 | 信件內建規則 v0.9.1／v0.9.2 | ✅ | 38 項測試（各類比對、安全字眼排除、優先序、舊信套用、新信不問 AI、與重要的人搭配、一次性遷移） |
 | 秘書認識你 v0.9 | ✅ | 57 項測試（解析、角色、VIP 比對、微調與冪等、手動／規則不動、To／Cc 同步、分析流程自動微調、作息、推播遵守作息、第一次引導、設定頁驗證）；資料表 信件摘要 新增 收件者／副本 |
 | 個人資料設定 v0.8.2 | ✅ | 設定頁 +15 項測試（儲存去空白、問候語優先順序、給 AI 不含簽名檔、允許雲端時不送背景、還原不清個人資料） |
-| ⚙️ 設定頁 v0.8.0 | ✅ | 32 項測試（優先順序、儲存只存改動、測試連線不寫入、新增／移除／重複擋下、隱私開關、還原預設、機密唯讀）；資料表「設定」（鍵 PK、值 JSON、更新時間） |
+| ⚙️ 設定頁 v0.8.0 | ✅ | 32 項測試（優先順序、儲存只存改動、測試連線不寫入、新增／移除／重複擋下、隱私開關、還原預設、機密唯讀）；資料表「設定」（鍵 PK、值 JSON、更新時間）。2026-12-11：掃描路徑設定頁欄位，測試 +10 項（優先順序、不存在擋下、儲存生效、清空回到預設、還原清掉） |
 | AI 秘書總結 v0.7.3 | ✅ | 21 項測試（資料整理與截斷、不送雲端、[ERR]／空字串、空資料庫、今天頁按鈕與資料變動提示）；2026-12-10 已接真 LM Studio（qwen2.5-7b-instruct），今天頁 AI 總結可正常產生 |
 | 本地模型連線狀態 v0.7.1／多引擎 v0.7.2 | ✅ | 38 項測試（ok／warn／off、模型比對、快取、重新偵測、多引擎狀態、OVERRIDES／ORDER、call_ai 依序嘗試與空字串換引擎）；2026-12-10 已接真 LM Studio 實測（qwen2.5-7b-instruct）；Ollama 尚未實測；公開版使用者需在 config_local.py 填自己的引擎網址與模型名稱（見 config_local.py.example） |
 | 記事＋提醒（小鬧鐘）v0.7 | ✅ | 服務層 68 項、推播整合 25 項、記事頁 AppTest 37 項；真實 LINE 推播待測；重複提醒與貪睡的狀態轉換都有測試 |

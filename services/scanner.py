@@ -8,23 +8,26 @@ import re
 import subprocess
 
 from config import (
-    SCAN_ROOT, SCAN_MAX_DEPTH, SCAN_PROJECT_MARKERS, SCAN_EXCLUDE_DIRS,
+    SCAN_MAX_DEPTH, SCAN_PROJECT_MARKERS, SCAN_EXCLUDE_DIRS,
     SCAN_CODE_EXTENSIONS, PROJECT_STATUS_DEFAULT, PRIORITY_DEFAULT,
 )
 from database.db import get_conn
 from modules.timeutil import now_str, epoch_to_local, to_local_minute
 from modules.sync_log import log_start, log_finish
+from services.settings import get_scan_root
 
 
 # ===== 1. 找出專案資料夾 =====
-def find_projects(root: str = SCAN_ROOT, max_depth: int = SCAN_MAX_DEPTH) -> list:
+def find_projects(root: str = None, max_depth: int = SCAN_MAX_DEPTH) -> list:
     """
     走訪 root，回傳所有專案資料夾路徑。
+    root 沒給＝用目前生效的掃描根目錄（設定頁＞config_local.py＞config.py）。
     規則：資料夾內有任一標記檔（CLAUDE.md/.git/main.py/app.py/config.py）就算專案，
     找到後不再往下鑽（避免把子資料夾 pages/、modules/ 也當成專案）。
     root 本身有標記檔時不算（它是容器，不是專案）。
     """
     found = []
+    root = root or get_scan_root()
     if not os.path.isdir(root):
         return found
     exclude = {d.lower() for d in SCAN_EXCLUDE_DIRS}
@@ -225,11 +228,13 @@ def upsert_project(conn, info: dict, scan_time: str) -> bool:
 
 
 # ===== 6. 對外主函數 =====
-def scan_projects(root: str = SCAN_ROOT) -> dict:
+def scan_projects(root: str = None) -> dict:
     """
     掃描並寫入資料庫，回傳 {"processed": n, "added": n, "error": ""}。
+    root 沒給＝用目前生效的掃描根目錄（設定頁＞config_local.py＞config.py）。
     掃描根目錄不存在時視為失敗（例如在另一台沒有 D:\\work 的電腦上跑）。
     """
+    root = root or get_scan_root()
     log_id = log_start("專案掃描")
     processed = added = 0
     error = ""

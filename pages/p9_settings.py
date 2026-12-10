@@ -1,8 +1,10 @@
 # pages/p9_settings.py - ⚙️ 設定（v0.8）
 # 獨立頁面：設定不是清單型資料，沒有列表選取與表單，步驟 5～10 不適用（以註解標明）。
-# 目前可在畫面上改：個人資料（稱呼／職稱／簽名檔／語氣／工作背景）、本地模型引擎（啟用／順序／類型／網址／模型／新增／移除）、AI 總結是否只用本地模型。
+# 目前可在畫面上改：個人資料（稱呼／職稱／簽名檔／語氣／工作背景）、本地模型引擎（啟用／順序／類型／網址／模型／新增／移除）、AI 總結是否只用本地模型、專案掃描路徑。
 # 存在 SQLite「設定」表，優先於 config_local.py 與 config.py；「還原預設」＝刪掉畫面設定。
 # ⚠️ 機密（LINE token、API key）不在畫面上存，這裡只顯示「已設定／未設定」。
+
+import os
 
 import streamlit as st
 
@@ -42,6 +44,19 @@ def _clear_form_keys():
 # ===== callbacks =====
 def _save():
     ss = st.session_state
+
+    # --- 專案掃描路徑：沒改就不動；清空＝回到 config 預設；填了不存在的路徑就擋下 ---
+    new_root = (ss.get("set_scan_root") or "").strip()
+    stored_root = S.get_setting(S.KEY_SCAN_ROOT, "") or ""
+    if new_root != stored_root:
+        if not new_root:
+            S.delete_setting(S.KEY_SCAN_ROOT)
+        elif not os.path.isdir(new_root):
+            ss["set_msg"] = ("error", f"掃描路徑不存在：{new_root}，請填已經存在的資料夾")
+            return
+        else:
+            S.set_setting(S.KEY_SCAN_ROOT, new_root)
+
     base = {p["name"]: p for p in get_providers(include_disabled=True, use_db=False)}
     names = _names()
     keep = [n for n in names if not (ss.get(f"set_rm_{n}") and _is_custom(n))]
@@ -120,7 +135,7 @@ def _probe():
 def render():
     # ===== 1. 程式功能的說明 =====
     st.title("⚙️ 設定")
-    st.caption("本地模型引擎、AI 總結的隱私開關。在這裡改的會存進資料庫，優先於 config 檔；機密（LINE token、API key）不在畫面上存。")
+    st.caption("本地模型引擎、AI 總結的隱私開關、專案掃描路徑。在這裡改的會存進資料庫，優先於 config 檔；機密（LINE token、API key）不在畫面上存。")
     init_state({"set_msg": None, "set_probe": {}})
 
     # 第一次進來，把目前生效的設定放進表單
@@ -134,6 +149,7 @@ def render():
     init_state({"set_prof_emails": "\n".join(prof["emails"]), "set_prof_vips": S.vips_to_text(prof["vips"]),
                 "set_prof_workdays": [WEEKDAY_NAMES[d] for d in prof["workdays"]]})
     init_state({"set_local_only": bool(S.get_setting(S.KEY_AI_LOCAL, config.AI_SUMMARY_LOCAL_ONLY)),
+                "set_scan_root": S.get_setting(S.KEY_SCAN_ROOT, "") or "",
                 "set_new_name": "", "set_new_type": "openai", "set_new_url": "", "set_new_model": ""})
 
     # ===== 2. 功能列（永遠顯示）=====
@@ -222,6 +238,17 @@ def render():
     st.subheader("🔒 AI 總結的隱私")
     st.checkbox("AI 總結只用本地模型（記事全文不會送到雲端）", key="set_local_only",
                 help="取消勾選後，本地模型都連不上時，AI 總結會改用 Claude API（需要 ANTHROPIC_API_KEY），資料會送到 Anthropic。")
+
+    # ===== 6b. 專案掃描 =====
+    st.subheader("📁 專案掃描")
+    st.caption("掃描路徑就是你放專案的資料夾（例如 D:\\work）。留空＝用 config 的預設值（~/projects）。改完按上面的「💾 儲存」，再到「📁 專案」頁按「🔍 掃描專案」。")
+    st.text_input("開發資料夾位置", key="set_scan_root", placeholder="例如：D:\\work 或 /home/使用者/projects",
+                  help="留空＝用 config 的 SCAN_ROOT。必須是已經存在的資料夾。")
+    eff_root = S.get_scan_root()
+    if os.path.isdir(eff_root):
+        st.caption(f"目前掃描：{eff_root}")
+    else:
+        st.warning(f"目前掃描路徑不存在：{eff_root}，專案頁會是空的。請填入你放專案的資料夾。")
 
     # ===== 7. 機密與其他服務（唯讀）=====
     st.subheader("🔑 機密設定（唯讀）")

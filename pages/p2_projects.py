@@ -5,7 +5,7 @@ import streamlit as st
 
 from config import (
     PROJECT_CATEGORIES, PROJECT_OWNERS, PROJECT_STATUS, PROJECT_STATUS_DEFAULT,
-    PRIORITY_LABELS, PRIORITY_DEFAULT, STALE_DAYS, SCAN_ROOT,
+    PRIORITY_LABELS, PRIORITY_DEFAULT, STALE_DAYS,
 )
 from database.db import query_df, query_one, execute
 from modules.timeutil import days_since
@@ -14,6 +14,7 @@ from modules.ui_helpers import (
     init_state, clean, render_list, apply_nav, open_form, close_form, show_result,
 )
 from services.scanner import scan_projects
+from services.settings import get_scan_root
 
 SEL = "proj_selected_id"
 MODE = "proj_form_mode"
@@ -58,7 +59,7 @@ def _mtime_text(row) -> str:
 def render():
     # ===== 1. 程式功能說明 =====
     st.title("📁 專案")
-    st.caption(f"掃描 {SCAN_ROOT} 找出專案，自動帶入名稱、完成度、port、git 時間；狀態與下一步由你手動維護，掃描不會覆蓋。")
+    st.caption(f"掃描 {get_scan_root()} 找出專案，自動帶入名稱、完成度、port、git 時間；狀態與下一步由你手動維護，掃描不會覆蓋。（掃描路徑在「⚙️ 設定」頁改）")
 
     init_state({SEL: None, MODE: None, NAV: 0, "proj_msg": ""})
 
