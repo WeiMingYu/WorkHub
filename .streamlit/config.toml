@@ -1,0 +1,6 @@
+[server]
+port = 8510
+
+[client]
+# 不使用 Streamlit 多頁面自動導航，改用 main.py 的 Sidebar Radio 路由
+showSidebarNavigation = false
